@@ -97,7 +97,8 @@ function switchSection(sectionId, element) {
     document.getElementById('pageTitle').textContent = titles[sectionId] || 'পেজ';
     
     // ডেটা লোড করুন যখন প্রয়োজন
-    if (sectionId === 'gallery') {
+    if (sectionId === 'bookings') { loadBookings(); }
+    else if (sectionId === 'gallery') {
         loadVideos();
     } else if (sectionId === 'services') {
         loadServices();
@@ -461,3 +462,5 @@ function showAlert(elementId, type, message) {
         alert.style.display = 'none';
     }, 5000);
 }
+
+async function loadBookings(){const host=document.getElementById('bookingsList');if(!host)return;host.textContent='বুকিং লোড হচ্ছে...';try{const rows=await db.getBookings();document.getElementById('totalBookings').textContent=rows.length;if(!rows.length){host.textContent='এখনো কোনো বুকিং নেই।';return}host.innerHTML='';rows.forEach(b=>{const card=document.createElement('div');card.className='contact-card';card.innerHTML='<h3>অর্ডার '+escapeAdminHTML(b.id)+'</h3><p>নাম: '+escapeAdminHTML(b.name)+'</p><p>ফোন: '+escapeAdminHTML(b.phone)+'</p><p>ঠিকানা: '+escapeAdminHTML(b.location)+'</p><p>সেবা: '+escapeAdminHTML(b.service)+'</p><p>তারিখ: '+escapeAdminHTML(b.date)+'</p><p>স্ট্যাটাস: '+escapeAdminHTML(b.status||'নতুন')+'</p>'+(b.media||[]).map(m=>'<p><a target="_blank" rel="noopener" href="'+escapeAdminHTML(m.url)+'">'+escapeAdminHTML(m.name)+'</a></p>').join('')+'<select class="order-status"><option>নতুন</option><option>যোগাযোগ করা হয়েছে</option><option>নিশ্চিত</option><option>সম্পন্ন</option><option>বাতিল</option></select> <button class="btn btn-primary save-status">স্ট্যাটাস সংরক্ষণ</button> <button class="btn btn-danger delete-order">ডিলিট</button>';host.appendChild(card);card.querySelector('.order-status').value=b.status||'নতুন';card.querySelector('.save-status').onclick=async()=>{try{await db.updateBookingStatus(b.id,card.querySelector('select').value);loadBookings()}catch(e){alert('সংরক্ষণ হয়নি: '+e.message)}};card.querySelector('.delete-order').onclick=async()=>{if(confirm('অর্ডার মুছবেন?'))try{await db.deleteBooking(b.id);loadBookings()}catch(e){alert('ডিলিট হয়নি: '+e.message)}}})}catch(e){console.error(e);host.textContent='বুকিং লোড হয়নি। Firestore Rules পরীক্ষা করুন।'}}
