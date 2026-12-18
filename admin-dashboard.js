@@ -1,6 +1,9 @@
 /**
  * এডমিন ড্যাশবোর্ড ইন্টারঅ্যাকশন
  */
+function escapeAdminHTML(value) {
+    return String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+}
 
 // পেজ লোড হওয়ার সময় — Firebase Auth স্টেট চেক করেই সব শুরু হবে
 firebase.auth().onAuthStateChanged((user) => {
@@ -15,13 +18,19 @@ firebase.auth().onAuthStateChanged((user) => {
 async function initDashboard() {
     const statusEl = document.getElementById('cloudSyncStatus');
     if (statusEl) statusEl.textContent = 'ক্লাউড থেকে ডেটা লোড হচ্ছে...';
-
-    await db.loadFromCloud();
-
-    loadAllData();
-    setupMenuListeners();
-    updateClock();
-    setInterval(updateClock, 1000);
+    try {
+        await db.loadFromCloud();
+        loadAllData();
+        setupMenuListeners();
+        updateClock();
+        if (!window.adminClockTimer) window.adminClockTimer = setInterval(updateClock, 1000);
+    } catch (error) {
+        console.error('Admin dashboard initialization failed:', error);
+        if (statusEl) {
+            statusEl.textContent = 'ড্যাশবোর্ড চালু করা যায়নি। Firebase সেটআপ ও ইন্টারনেট পরীক্ষা করুন।';
+            statusEl.style.color = '#e74c3c';
+        }
+    }
 }
 
 // লগ আউট করুন
@@ -125,12 +134,17 @@ function loadAllData() {
 // ====== কন্টেন্ট ম্যানেজমেন্ট ======
 
 // কন্টেন্ট ট্যাব সুইচ করুন
-function switchContentTab(tab) {
+function switchContentTab(tab, button) {
     document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
-    document.querySelectorAll('.tab-content').forEach(content => content.style.display = 'none');
-    
-    event.target.classList.add('active');
-    document.getElementById(tab + '-content').style.display = 'block';
+    document.querySelectorAll('.tab-content').forEach(content => {
+        content.classList.remove('active');
+        content.style.display = 'none';
+    });
+    const target = document.getElementById(tab + '-content');
+    if (!target) return;
+    target.classList.add('active');
+    target.style.display = 'block';
+    if (button) button.classList.add('active');
 }
 
 // হিরো কন্টেন্ট সংরক্ষণ করুন
@@ -166,11 +180,11 @@ function loadVideos() {
                 <span style="color: white; font-size: 30px;">🎥</span>
             </div>
             
-            <input type="text" value="${video.title}" id="title-${video.id}" placeholder="ভিডিও শিরোনাম">
+            <input type="text" value="${escapeAdminHTML(video.title)}" id="title-${video.id}" placeholder="ভিডিও শিরোনাম">
             
-            <input type="text" value="${video.url}" id="url-${video.id}" placeholder="ইউটিউব এম্বেড লিংক">
+            <input type="text" value="${escapeAdminHTML(video.url)}" id="url-${video.id}" placeholder="ইউটিউব এম্বেড লিংক">
             
-            <textarea id="desc-${video.id}" placeholder="বিবরণ" style="width: 100%; padding: 8px; margin-top: 8px; border: 1px solid #ddd; border-radius: 3px;">${video.description}</textarea>
+            <textarea id="desc-${video.id}" placeholder="বিবরণ" style="width: 100%; padding: 8px; margin-top: 8px; border: 1px solid #ddd; border-radius: 3px;">${escapeAdminHTML(video.description)}</textarea>
             
             <div class="gallery-item-actions" style="margin-top: 10px;">
                 <button class="btn btn-primary" onclick="updateVideo(${video.id})" style="flex: 1;">💾 আপডেট</button>
@@ -250,17 +264,17 @@ function loadServices() {
         serviceItem.innerHTML = `
             <div class="form-group">
                 <label>আইকন</label>
-                <input type="text" value="${service.icon}" id="icon-${service.id}" placeholder="যেমনঃ 🔧">
+                <input type="text" value="${escapeAdminHTML(service.icon)}" id="icon-${service.id}" placeholder="যেমনঃ 🔧">
             </div>
             
             <div class="form-group">
                 <label>সেবার নাম</label>
-                <input type="text" value="${service.name}" id="name-${service.id}" placeholder="সেবার নাম">
+                <input type="text" value="${escapeAdminHTML(service.name)}" id="name-${service.id}" placeholder="সেবার নাম">
             </div>
             
             <div class="form-group">
                 <label>বিবরণ</label>
-                <textarea id="desc-${service.id}" placeholder="সেবার বিবরণ">${service.description}</textarea>
+                <textarea id="desc-${service.id}" placeholder="সেবার বিবরণ">${escapeAdminHTML(service.description)}</textarea>
             </div>
             
             <div style="display: flex; gap: 10px;">
