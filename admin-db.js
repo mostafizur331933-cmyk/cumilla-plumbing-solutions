@@ -196,29 +196,10 @@ class AdminDB {
         this.save(allData);
     }
 
-    // বুকিং যোগ করুন
-    addBooking(booking) {
-        const allData = this.getAllData();
-        const bookings = allData.bookings || [];
-        booking.id = Date.now();
-        booking.date = new Date().toLocaleString('bn-BD');
-        bookings.unshift(booking);
-        allData.bookings = bookings;
-        this.save(allData);
-        return booking;
-    }
-
-    // সমস্ত বুকিং পান
-    getBookings() {
-        return this.getAllData().bookings || [];
-    }
-
-    // বুকিং ডিলিট করুন
-    deleteBooking(id) {
-        const allData = this.getAllData();
-        allData.bookings = allData.bookings.filter(b => b.id !== id);
-        this.save(allData);
-    }
+    // বুকিং আলাদা Firestore collection-এ থাকে
+    async getBookings() { const snap=await firebase.firestore().collection('bookings').orderBy('createdAt','desc').get(); return snap.docs.map(doc=>{const x=doc.data();return {id:doc.id,...x,date:x.createdAt&&x.createdAt.toDate?x.createdAt.toDate().toLocaleString('bn-BD'):'নতুন'};}); }
+    async updateBookingStatus(id,status) { await firebase.firestore().collection('bookings').doc(id).update({status,updatedAt:firebase.firestore.FieldValue.serverTimestamp()}); }
+    async deleteBooking(id) { await firebase.firestore().collection('bookings').doc(id).delete(); }
 
     // পুরো ডেটা রিসেট করুন (লোকাল ও ক্লাউড — দুই জায়গাতেই)
     reset() {
