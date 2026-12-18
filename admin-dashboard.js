@@ -110,11 +110,10 @@ function switchSection(sectionId, element) {
 // সমস্ত ডেটা লোড করুন
 function loadAllData() {
     // ড্যাশবোর্ড স্ট্যাটিসটিক্স লোড করুন
-    const bookings = db.getBookings();
     const videos = db.getVideos().filter(v => v.url).length;
     const services = db.getServices().length;
     
-    document.getElementById('totalBookings').textContent = bookings.length;
+    loadBookings();
     document.getElementById('totalVideos').textContent = videos;
     document.getElementById('totalServices').textContent = services;
     
