@@ -366,6 +366,28 @@
                 grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
             }
         }
+
+        /* মোবাইল ও ট্যাবলেট অ্যাডমিন প্যানেল */
+        @media (max-width: 768px) {
+            .admin-container { display: block; }
+            .sidebar { width: 100%; height: auto; min-height: 0; position: relative; padding: 10px 0; }
+            .sidebar-logo { padding: 10px 14px; margin-bottom: 8px; }
+            .sidebar-menu { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; padding: 0 10px; }
+            .sidebar-menu li { border: 0; }
+            .sidebar-menu a { padding: 11px 9px; border-radius: 8px; font-size: 14px; background: #34495e; }
+            .sidebar-menu a:hover { padding-left: 9px; }
+            .logout-btn { position: static; display: block; width: calc(100% - 20px); margin: 10px; }
+            .main-content { margin: 0; padding: 14px; }
+            .header { gap: 10px; padding: 15px; margin-bottom: 16px; }
+            .header h1 { font-size: 22px; }
+            .content-section { padding: 16px; }
+            .tab-buttons { gap: 4px; margin-bottom: 18px; padding-bottom: 10px; }
+            .tab-buttons button { padding: 9px 12px; font-size: 14px; }
+            .gallery-grid { grid-template-columns: 1fr; }
+            .gallery-item-actions { flex-wrap: wrap; }
+            .gallery-item-actions button { min-width: 110px; }
+            .form-group input, .form-group textarea, .form-group select { font-size: 16px; }
+        }
     </style>
 </head>
 <body>
@@ -428,8 +450,8 @@
                 <div class="alert" id="contentAlert"></div>
                 
                 <div class="tab-buttons">
-                    <button class="tab-btn active" onclick="switchContentTab('hero')">হিরো সেকশন</button>
-                    <button class="tab-btn" onclick="switchContentTab('services')">সেবা</button>
+                    <button class="tab-btn active" onclick="switchContentTab('hero', this)">হিরো সেকশন</button>
+                    <button class="tab-btn" onclick="switchContentTab('services', this)">সেবা</button>
                 </div>
                 
                 <div id="hero-content" class="tab-content active">
